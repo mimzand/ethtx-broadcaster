@@ -1,0 +1,10 @@
+name = "ethtx-broadcaster"
+main = "src/index.ts"
+compatibility_date = "2026-11-24"
+
+# ETHERSCAN_API_KEY is a secret. Locally it lives in .dev.vars.
+# Before deploy: wrangler secret put ETHERSCAN_API_KEY
+
+[vars]
+RPC_URL = "https://ethereum-rpc.publicnode.com"
+REFRESH_SECONDS = "3"
