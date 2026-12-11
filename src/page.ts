@@ -90,6 +90,29 @@ export function renderPage(refreshSeconds: number): string {
       return '<div class="muted">' + esc(label) + '</div><div class="' + (cls || '') + '">' + esc(value) + '</div>';
     }
 
+    function groupedInt(value) {
+      const digits = String(value).replace(/,/g, '');
+      let out = '';
+      for (let i = 0; i < digits.length; i += 1) {
+        if (i > 0 && (digits.length - i) % 3 === 0) out += ',';
+        out += digits[i];
+      }
+      return out;
+    }
+
+    function costText(body) {
+      const fee = body.gasPriceGwei != null ? body.gasPriceGwei : body.maxFeeGwei;
+      const factors = fee != null && body.gasLimit != null
+        ? groupedInt(body.gasLimit) + ' × ' + fee + ' gwei'
+        : null;
+      if (!factors && body.maxCostGwei == null && (body.maxCostEth == null || body.maxCostEth === '')) return 'unavailable';
+      const raw = factors || (body.maxCostGwei != null ? body.maxCostGwei + ' gwei' : body.maxCostEth + ' ETH');
+      const converted = [];
+      if ((factors || body.maxCostGwei != null) && body.maxCostEth) converted.push(body.maxCostEth + ' ETH');
+      if (body.maxCostUsdText) converted.push(body.maxCostUsdText);
+      return raw + (converted.length ? ' (' + converted.join(', ') + ')' : '');
+    }
+
     async function refresh() {
       const address = addressEl.value.trim();
       if (!/^0x[0-9a-fA-F]{40}$/.test(address)) {
@@ -172,13 +195,12 @@ export function renderPage(refreshSeconds: number): string {
       const warnings = (body.warnings || []).map((item) => '<li>' + esc(item) + '</li>').join('');
       let token = '';
       if (body.token) {
-        token = '<div class="grid">' +
+        token =
           line('Action', body.token.action) +
           line('Token', (body.token.symbol || '') + (body.token.name ? ' - ' + body.token.name : '')) +
           line('Amount', body.token.amountText || '') +
           line('Balance', body.token.balanceText || 'unavailable', body.token.insufficient ? 'bad' : 'ok') +
-          line('Recipient', body.token.recipient || body.token.spender || '—') +
-          '</div>';
+          line('Recipient', body.token.recipient || body.token.spender || '—');
       }
       const extra = [];
       if (body.data && !body.token) extra.push(line('Data', body.data.byteCount + ' bytes, selector ' + body.data.selector));
@@ -194,9 +216,10 @@ export function renderPage(refreshSeconds: number): string {
         line('Nonce', body.nonce + (body.pendingNonce == null ? '' : ' / pending ' + body.pendingNonce)) +
         line('Value', body.valueEth + ' ETH') +
         line('ETH balance', body.ethBalanceEth == null ? 'unavailable' : body.ethBalanceEth + ' ETH', body.ethInsufficient ? 'bad' : 'ok') +
-        line('Max gas cost', body.maxCostEth + ' ETH' + (body.maxCostUsdText ? '    ' + body.maxCostUsdText : '')) +
+        line('Max gas cost', costText(body)) +
         extra.join('') +
-        '</div>' + token +
+        token +
+        '</div>' +
         (warnings ? '<ul class="' + (body.risky ? 'bad' : 'warn') + '">' + warnings + '</ul>' : '<p class="ok">No mismatch found.</p>') +
         '<p><button id="send" type="button">Send transaction</button></p>' +
         '<p id="result"></p></div>';

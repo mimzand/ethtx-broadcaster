@@ -200,6 +200,7 @@ export async function decodeRawTransaction(env: Env, raw: Hex, enteredAddress?: 
     gasPriceGwei: tx.gasPrice == null ? null : formatGwei(tx.gasPrice),
     maxFeeGwei: tx.maxFeePerGas == null ? null : formatGwei(tx.maxFeePerGas),
     maxPriorityGwei: tx.maxPriorityFeePerGas == null ? null : formatGwei(tx.maxPriorityFeePerGas),
+    maxCostGwei: formatAmount(maxCost, 9),
     maxCostEth: formatAmount(maxCost, 18),
     maxCostUsd,
     maxCostUsdText: maxCostUsd == null ? null : formatUsd(maxCostUsd),
